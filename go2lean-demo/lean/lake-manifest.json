@@ -1,0 +1,16 @@
+{"version": "1.3.0",
+ "packagesDir": ".lake/packages",
+ "packages":
+ [{"url": "https://github.com/kitproj/go2lean",
+   "type": "git",
+   "subDir": "lean",
+   "scope": "",
+   "rev": "fbb9ea7d85a3c61709e7a5ac18804e71e51b7677",
+   "name": "go2lean",
+   "manifestFile": "lake-manifest.json",
+   "inputRev": "fbb9ea7d85a3c61709e7a5ac18804e71e51b7677",
+   "inherited": false,
+   "configFile": "lakefile.toml"}],
+ "name": "verify",
+ "lakeDir": ".lake",
+ "fixedToolchain": false}

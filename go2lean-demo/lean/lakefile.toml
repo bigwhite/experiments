@@ -1,0 +1,19 @@
+name = "verify"
+defaultTargets = ["Verify"]
+
+[leanOptions]
+autoImplicit = false
+# Std.WP, vcgen and the loop invariant syntax are experimental in Lean 4.36.
+experimental.vcgen = true
+experimental.intrinsic = true
+
+[[require]]
+name = "go2lean"
+git = "https://github.com/kitproj/go2lean"
+# Pin the commit that go.mod uses. A Go pseudo-version is not a Git ref
+# that Lake can resolve; use the commit hash or "main".
+rev = "fbb9ea7d85a3c61709e7a5ac18804e71e51b7677"
+subDir = "lean"
+
+[[lean_lib]]
+name = "Verify"
