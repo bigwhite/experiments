@@ -1,0 +1,22 @@
+namespace blood_demo
+
+fn checksum(data: [u64]) -> u64 {
+    let sum = 0
+    for x in data {
+        sum = sum + x
+    }
+    sum
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let data = Vec.with_capacity<u64>(100_000)
+    for i in 0..100_000 {
+        data.push(i)
+    }
+    std.sys.Stdio.write_out("${checksum(data)}\n")?
+}
+
+test "checksum works" {
+    assert checksum([1, 2, 3]) == 6
+    assert checksum([]) == 0
+}
