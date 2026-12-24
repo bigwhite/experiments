@@ -1,0 +1,166 @@
+@derive(Copy, Eq, Ord, Hash)
+enum Door {
+    Shut,
+    Cleared,
+    Open
+}
+
+@derive(Copy, Eq, Ord, Hash)
+struct State {
+    inner: Door,
+    outer: Door
+}
+
+@derive(Copy, Eq, Ord, Hash)
+enum Action {
+    Inner,
+    Outer
+}
+
+@derive(Copy)
+struct Airlock {
+    interlock: bool
+}
+
+// 定义单扇门的状态转换。
+fn advance(
+    door: Door,
+    other: Door,
+    interlock: bool
+) -> Option<Door> {
+    match door {
+        Door.Shut => {
+            if other == Door.Open {
+                .None
+            } else {
+                .Some(Door.Cleared)
+            }
+        },
+        Door.Cleared => {
+            if interlock && other == Door.Open {
+                return .None
+            }
+            .Some(Door.Open)
+        },
+        Door.Open => .Some(Door.Shut),
+    }
+}
+
+// 定义整个气闸室的状态转换。
+fn next(
+    m: Airlock,
+    s: State,
+    a: Action
+) -> Option<State> {
+    if a == Action.Inner {
+        let .Some(d) = advance(
+            s.inner,
+            s.outer,
+            m.interlock
+        ) else {
+            return .None
+        }
+
+        return .Some(State {
+            inner: d,
+            outer: s.outer
+        })
+    }
+
+    let .Some(d) = advance(
+        s.outer,
+        s.inner,
+        m.interlock
+    ) else {
+        return .None
+    }
+
+    .Some(State {
+        inner: s.inner,
+        outer: d
+    })
+}
+
+// 给动作提供稳定名称。
+impl verify.Named<Action> for Airlock {
+    fn action_name(_m: Self, a: Action) -> str {
+        if a == Action.Inner {
+            "inner"
+        } else {
+            "outer"
+        }
+    }
+}
+
+// 定义模型。
+impl verify.Model<State, Action> for Airlock {
+    fn init(_m: Self, mut out: Vec<State>) {
+        out.push(State {
+            inner: .Shut,
+            outer: .Shut
+        })
+    }
+
+    fn actions(
+        m: Self,
+        s: State,
+        mut out: Vec<Action>
+    ) {
+        if next(m, s, .Inner) is .Some(_) {
+            out.push(Action.Inner)
+        }
+
+        if next(m, s, .Outer) is .Some(_) {
+            out.push(Action.Outer)
+        }
+    }
+
+    fn step(
+        m: Self,
+        s: State,
+        a: Action
+    ) -> Option<State> {
+        next(m, s, a)
+    }
+
+    fn check(
+        _m: Self,
+        s: State,
+        mut broken: Vec<verify.FailureId>
+    ) {
+        if s.inner == Door.Open &&
+           s.outer == Door.Open {
+            broken.push(
+                verify.FailureId.invariant(
+                    "airlock",
+                    verify.FailureKind.Custom("both open")
+                )
+            )
+        }
+    }
+}
+
+// 验证互锁机制。
+test "airlock never opens both doors" {
+    let model = Airlock { interlock: true }
+
+    let report = verify.spec<
+        Airlock,
+        State,
+        Action
+    >(model).try_explore(.{ name: "airlock" })
+
+    assert report.verdict is verify.Proof.Proved { .. }
+}
+
+test "airlock without the interlock reaches both doors open" {
+    let model = Airlock { interlock: false }
+
+    let report = verify.spec<
+        Airlock,
+        State,
+        Action
+    >(model).try_explore(.{ name: "airlock" })
+
+    assert report.verdict is verify.Proof.Violated { .. }
+}

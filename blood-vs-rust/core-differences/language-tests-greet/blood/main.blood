@@ -1,0 +1,11 @@
+fn greet(name: str) -> str {
+    "hello, $name"
+}
+
+test "greet returns the expected message" {
+    assert greet("blood") == "hello, blood"
+}
+
+test "greet handles an empty name" {
+    assert greet("") == "hello, "
+}

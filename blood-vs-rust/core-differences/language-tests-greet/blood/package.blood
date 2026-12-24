@@ -1,0 +1,5 @@
+Package {
+    name: "greet_blood"
+    version: "0.1.0"
+    entry: "greet_blood.main"
+}

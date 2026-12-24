@@ -1,0 +1,5 @@
+Package {
+    name: "effects_blood"
+    version: "0.1.0"
+    entry: "effects_blood.main"
+}

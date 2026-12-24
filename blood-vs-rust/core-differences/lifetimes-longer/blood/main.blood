@@ -1,0 +1,37 @@
+fn longer(x: str, y: str) -> view str {
+    if x.len() >= y.len() {
+        x
+    } else {
+        y
+    }
+}
+
+test "longer returns the longer string" {
+    let a = "blood"
+    let b = "rust"
+    let best = longer(a, b)
+
+    assert best == "blood"
+    assert best.len() == 5
+}
+
+test "a borrowed view prevents moving its owner while the view is still used" {
+    // 使用拥有所有权的字符串，让 move 有实际意义（字符串字面量是静态数据）。
+    let name = "orbit".clone()
+    let best = longer(name, "sun")
+
+    // 取消下面这行注释后，编译器会以 live_view 拒绝：
+    // 此时 `best` 仍借用 `name`，而下一行还要使用 `best`。
+    // let _ = move name
+
+    assert best.len() == 5
+}
+
+test "the loan ends at the last use of the view" {
+    let name = "orbit"
+    let best = longer(name, "sun")
+
+    assert best.len() == 5
+
+    let _ = move name
+}

@@ -1,0 +1,33 @@
+test "the faster replica responds first" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let source = race {
+            {
+                std.tasks.sleep(std.time.millis(40))?
+                "primary"
+            },
+            {
+                std.tasks.sleep(std.time.millis(10))?
+                "replica"
+            },
+        }
+
+        assert source == "replica"
+    }
+}
+
+test "swapped timings pick the other replica" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let source = race {
+            {
+                std.tasks.sleep(std.time.millis(10))?
+                "primary"
+            },
+            {
+                std.tasks.sleep(std.time.millis(40))?
+                "replica"
+            },
+        }
+
+        assert source == "primary"
+    }
+}

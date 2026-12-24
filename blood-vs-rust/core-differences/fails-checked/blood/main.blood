@@ -1,0 +1,47 @@
+@derive(Copy, Show)
+struct TooBig {
+    n: u64
+}
+
+fn checked(n: u64) -> u64 fails { TooBig } {
+    if n > 100 {
+        fail TooBig { n }
+    } else {
+        n
+    }
+}
+
+// 调用者也可以用 `?` 把失败向上传播。
+fn checked_twice(n: u64) -> u64 fails { TooBig } {
+    checked(n)? + checked(n)?
+}
+
+test "checked accepts a value within the limit" {
+    assert checked(80)? == 80
+}
+
+test "checked rejects a value above the limit" {
+    let result = try {
+        checked(120)?
+    } catch {
+        TooBig { n } => n
+    }
+
+    assert result == 120
+}
+
+test "question mark propagates the failure to the caller" {
+    let result = try {
+        checked_twice(120)?
+    } catch {
+        TooBig { n } => n
+    }
+
+    assert result == 120
+    assert checked_twice(80)? == 160
+}
+
+test "double question mark supplies a default" {
+    assert (checked(80) ?? 0) == 80
+    assert (checked(120) ?? 0) == 0
+}

@@ -1,0 +1,31 @@
+fn zigzag_encode(n: u64) -> u64 {
+    if n >> 63 == 1 {
+        (n << 1) ^ std.u64.MAX
+    } else {
+        n << 1
+    }
+}
+
+fn zigzag_decode(n: u64) -> u64 {
+    if n & 1 == 1 {
+        (n >> 1) ^ std.u64.MAX
+    } else {
+        n >> 1
+    }
+}
+
+test "zigzag round-trips" {
+    verify.property(seed: 494, trials: 200) { mut t =>
+        let bits = t.draw<u64>()
+        zigzag_decode(zigzag_encode(bits)) == bits
+    }
+}
+
+test "zigzag boundary values" {
+    assert zigzag_encode(0u64) == 0u64
+    assert zigzag_encode(1u64) == 2u64
+    assert zigzag_encode(std.u64.MAX) == 1u64
+    assert zigzag_decode(1u64) == std.u64.MAX
+    assert zigzag_decode(2u64) == 1u64
+    assert zigzag_decode(zigzag_encode(4294967296u64)) == 4294967296u64
+}

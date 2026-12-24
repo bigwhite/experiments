@@ -1,0 +1,5 @@
+Package {
+    name: "race_blood"
+    version: "0.1.0"
+    entry: "race_blood.main"
+}

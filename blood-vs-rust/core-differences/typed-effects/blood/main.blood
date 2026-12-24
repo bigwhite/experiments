@@ -1,0 +1,49 @@
+fn calculate(a: u64, b: u64) -> u64 {
+    a + b
+}
+
+fn read_config() -> str needs { std.sys.Fs } {
+    std.sys.Fs.read_text("config.txt") ?? ""
+}
+
+fn page_size() -> u64 needs { std.sys.Fs } {
+    let text = std.sys.Fs.read_text("page_size.txt") ?? ""
+    std.num.parse_u64(text.trim()) ?? 25
+}
+
+test "calculate only depends on its inputs" {
+    assert calculate(2, 3) == 5
+}
+
+test "read_config reads config.txt from the provided filesystem" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("config.txt", "mode=fast\n")?
+        assert read_config() == "mode=fast\n"
+    }
+}
+
+test "read_config falls back to an empty string when the file is missing" {
+    provide { std.sys.MemFs } {
+        assert read_config() == ""
+    }
+}
+
+test "read the page size from a file" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("page_size.txt", "50\n")?
+        assert page_size() == 50
+    }
+}
+
+test "use the default when the file is missing" {
+    provide { std.sys.MemFs } {
+        assert page_size() == 25
+    }
+}
+
+test "an invalid page size falls back to the default as well" {
+    provide { std.sys.MemFs } {
+        std.sys.write_text("page_size.txt", "not-a-number\n")?
+        assert page_size() == 25
+    }
+}
