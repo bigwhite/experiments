@@ -1,0 +1,36 @@
+# yaml-language-server: $schema=https://v3.wails.io/schemas/wails.v3.json
+version: 3
+project:
+  name: hello
+  product_name: hello
+  identifier: com.aliyun.hello
+  version: 0.1.0
+  binary_name: hello
+  company: Tony Bai
+  description: A hello application
+  copyright: © 2026, Tony Bai
+  comments: This is a comment
+  native: true
+  icon: build/appicon.png
+frontend:
+  disabled: true
+build:
+  output: bin
+dev:
+  watch: ['**/*.go', go.mod, go.sum, wails.yaml]
+darwin:
+  minimum_version: "13.0"
+  formats: [dmg]
+windows:
+  formats: [nsis]
+linux:
+  formats: [deb, rpm, archlinux, appimage]
+packages:
+  dmg:
+    background: build/darwin/dmg-background.png
+  deb:
+    maintainer: Tony Bai <bigwhite.cn@aliyun.com>
+  rpm:
+    maintainer: Tony Bai <bigwhite.cn@aliyun.com>
+  archlinux:
+    maintainer: Tony Bai <bigwhite.cn@aliyun.com>

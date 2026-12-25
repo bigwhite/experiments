@@ -1,0 +1,6 @@
+{
+  "go.buildTags": "fluidui",
+  "gopls": {
+    "build.buildFlags": ["-tags=fluidui"]
+  }
+}
